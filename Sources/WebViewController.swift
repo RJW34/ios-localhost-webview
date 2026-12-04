@@ -54,7 +54,7 @@ final class WebViewController: UIViewController, WKUIDelegate, WKNavigationDeleg
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
 
     // Shake to change the server.
-    override func motionEnded(_ motion: UIEvent.EventType, with event: UIEvent?) {
+    override func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
         if motion == .motionShake { promptForURL() }
     }
     override var canBecomeFirstResponder: Bool { true }
