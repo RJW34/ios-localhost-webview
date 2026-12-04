@@ -3,14 +3,10 @@ name: Build iOS IPA (unsigned)
 # Builds an UNSIGNED PAC.ipa on a macOS runner (free for public repos). Sign
 # and install it with Sideloadly + your Apple Developer account (see README).
 
+# Manual only: GitHub-hosted macOS runners are not available on this account,
+# so auto-running on push just queues forever. Use Codemagic (codemagic.yaml)
+# to build, or run this manually if macOS runners get enabled later.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "Sources/**"
-      - "Resources/**"
-      - "project.yml"
-      - ".github/workflows/ios-ipa.yml"
   workflow_dispatch:
 
 jobs:

@@ -1,0 +1,40 @@
+# Codemagic build config (free macOS tier). Build an UNSIGNED PAC.ipa without
+# a Mac: sign in at https://codemagic.io with GitHub, add this repo, run the
+# "ios-unsigned" workflow, then download PAC-unsigned.ipa from the build's
+# artifacts and sideload it with Sideloadly.
+workflows:
+  ios-unsigned:
+    name: iOS unsigned IPA
+    instance_type: mac_mini_m1
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate Xcode project
+        script: xcodegen generate
+      - name: Build unsigned .app
+        script: |
+          xcodebuild \
+            -project PAC.xcodeproj \
+            -scheme PAC \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            clean build
+      - name: Package unsigned .ipa
+        script: |
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)
+          if [ -z "$APP" ]; then echo "no .app produced"; exit 1; fi
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry PAC-unsigned.ipa Payload
+          ls -lh PAC-unsigned.ipa
+    artifacts:
+      - PAC-unsigned.ipa
